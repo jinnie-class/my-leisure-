@@ -136,7 +136,12 @@
     function key(e) {
       if (e.key === 'Escape') { e.stopPropagation(); p._done(false); }
     }
-    return html`<div class="mask" onKeyDown=${key} onMouseDown=${function (e) { if (e.target === e.currentTarget) p._done(false); }}>
+    /* ⛔ `top` : 확인창은 **다른 창 위에** 떠야 합니다 (2026-09-09).
+         확인창은 화면 맨 위(UiHost)에서 그려지는데 다른 창보다 **먼저** 그려지므로,
+         같은 z-index 면 나중에 그려진 창에 가려집니다. 활동 고치기 창 안에서
+         「이 활동 지우기」를 눌렀더니 확인창이 창 뒤에 숨어, 눌러도 아무 일도
+         일어나지 않는 것처럼 보였습니다. */
+    return html`<div class="mask top" onKeyDown=${key} onMouseDown=${function (e) { if (e.target === e.currentTarget) p._done(false); }}>
       <div class="modal" role="dialog" aria-modal="true" aria-label=${p.title}>
         <div style=${{ display: 'flex', gap: '.6rem', alignItems: 'flex-start' }}>
           <${C.Art} iconKey=${p.icon} size=${44} />
@@ -1332,7 +1337,7 @@
   C.ActivityPick = function (p) {
     var a = p.activity;
     var kids = p.childCount || 0;
-    return html`<${C.Pick}
+    var card = html`<${C.Pick}
       selected=${p.selected}
       onClick=${p.onClick}
       label=${a.name}
@@ -1340,6 +1345,17 @@
       speakText=${a.speechName}
       ariaLabel=${a.name + (kids ? ', 하위 활동 ' + kids + '가지' : '') + (p.selected ? ', 선택됨' : '')}
       art=${html`<${C.ActivityArt} activity=${a} />`} />`;
+    /* ★ 우리 반 활동은 **그 자리에서 고칩니다** (2026-09-09 · 선생님 말씀 —
+         「잘못되었을 경우 다시 설정으로 가야하는 번거로움」).
+       ⛔ 고치기 단추를 카드 **안에** 넣지 마세요 — 카드가 `<button>` 이라
+          단추 안에 단추가 되어 눌리지 않습니다. 카드를 감싼 칸에 얹습니다. */
+    if (!p.onEdit) return card;
+    return html`<span class="pick-holder">
+      ${card}
+      <button type="button" class="pick-edit" title=${a.name + ' 고치기'}
+        aria-label=${a.name + ' 고치기 · 지우기'}
+        onClick=${function (e) { e.stopPropagation(); p.onEdit(a); }}>✎</button>
+    </span>`;
   };
 
   /* ======================= 상태 배지 ======================= */
@@ -1597,8 +1613,21 @@
           if (pp.trace !== false && ch && ch !== ' ') {
             g.fillStyle = 'rgba(60,52,44,.20)';
             g.font = '700 ' + Math.floor(cell * 0.62) + 'px "Noto Sans KR",sans-serif';
-            g.textAlign = 'center'; g.textBaseline = 'middle';
-            g.fillText(ch, x + cell / 2, y + cell / 2 + 1);
+            /* ★★ 온점(.)·반점(,) 만 든 칸은 **왼쪽 아래 구석**에 깝니다
+                   (2026-09-09 · 선생님 말씀 — 「마침표가 칸의 중앙에 배치되어
+                    따라쓰기에도 아이들이 마침표를 가운데로 쓰고 있는데」).
+                 여기가 **따라 쓰는 바로 그 판**이라, 여기에 가운데로 깔면
+                 학생은 본 대로 가운데에 찍습니다. 인쇄 종이(css 의 `.pd-box.low`)와
+                 반드시 **같은 자리**여야 합니다 — 두 곳이 다르면 화면에서 배운
+                 자리와 종이에 인쇄된 자리가 어긋납니다.
+               ⚠ 물음표·느낌표는 가운데가 맞습니다 (App.isLowPunct 참고). */
+            if (App.isLowPunct(ch)) {
+              g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+              g.fillText(ch, x + cell * 0.2, y + cell * 0.86);
+            } else {
+              g.textAlign = 'center'; g.textBaseline = 'middle';
+              g.fillText(ch, x + cell / 2, y + cell / 2 + 1);
+            }
           }
         }
       }
@@ -1777,10 +1806,18 @@
      쓰는 법 : `var pic = usePicPick();` 하고
                `${pic.ui(icons, iconS)}` 로 그리고, 저장할 때 `pic.id` 를 넘깁니다.
                창을 그만둘 때는 `pic.drop()` 을 부릅니다. */
-  function usePicPick() {
-    var photoS = useState(null);
+  function usePicPick(initialId) {
+    var photoS = useState(initialId || null);
     var busyS = useState(false);
     var fileRef = useRef(null);
+    /* ⛔ 이 창에서 **새로 넣은** 그림만 적어 둡니다.
+         예전에는 그림을 바꾸거나 뺄 때 **그 자리에서 바로 지웠습니다.**
+         고치기 창이 생기면서 그러면 안 됩니다 — 원래 있던 그림을 지운 뒤
+         「그만두기」를 누르면 그림만 사라진 채 활동이 남습니다.
+       ▸ 그만두기(drop)  : 이 창에서 새로 넣은 것을 **모두** 버립니다.
+         저장(keep)      : 고른 것만 남기고 나머지 새것을 버립니다.
+         원래 있던 그림은 store.updateActivity 가 바뀔 때에만 지웁니다. */
+    var madeRef = useRef([]);
 
     function pick(e) {
       var f = e.target.files && e.target.files[0];
@@ -1790,20 +1827,24 @@
       /* studentId 는 **비웁니다** — 우리 반 것은 한 학생 것이 아니라 학급이 씁니다
          (photos.js 의 exportRecords 주석 참고). */
       App.photos.addFile(f, null, 'custom').then(function (id) {
-        if (photoS[0]) App.photos.remove(photoS[0]);
+        madeRef.current = madeRef.current.concat([id]);
         photoS[1](id); busyS[1](false);
       })['catch'](function (err) {
         busyS[1](false);
         App.ui.toast(err && err.message ? err.message : '그림을 넣지 못했어요.');
       });
     }
-    function clear() {
-      if (photoS[0]) App.photos.remove(photoS[0]);
-      photoS[1](null);
+    function clear() { photoS[1](null); }
+    function sweep(keep) {
+      madeRef.current.forEach(function (id) {
+        if (id !== keep && App.photos) App.photos.remove(id);
+      });
+      madeRef.current = [];
     }
     return {
       get id() { return photoS[0]; },
-      drop: clear,
+      drop: function () { sweep(null); },
+      keep: function () { sweep(photoS[0]); },
       /* icons : 고를 수 있는 코드 그림 목록 · iconS : 그 상태 */
       ui: function (icons, iconS) {
         return html`<div>
@@ -1841,11 +1882,17 @@
     };
   }
 
+  /* ★ 이 창은 **더하기와 고치기를 함께** 합니다 (2026-09-09 · 선생님 말씀 —
+       「활동을 추가하고 잘못되었을 경우 … 바로 그 자리에서 수정하고 삭제」).
+     ▸ `activity` 를 넘기면 고치기, 안 넘기면 더하기입니다.
+     ⛔ 고치기 창을 따로 만들지 마세요 — 칸이 하나만 늘어도 두 창이 어긋납니다
+        (§39-4 와 같은 결). */
   C.AddActivityModal = function (p) {
-    var nameS = useState('');
-    var areaS = useState(p.area || 'indoor');
-    var placeS = useState('');
-    var iconS = useState('star');
+    var ed = p.activity || null;              // 고치는 중인 활동 (없으면 더하기)
+    var nameS = useState(ed ? ed.name : '');
+    var areaS = useState(ed ? (ed.area === 'outdoor' ? 'outdoor' : 'indoor') : (p.area || 'indoor'));
+    var placeS = useState(ed ? (ed.defaultPlace || '') : '');
+    var iconS = useState(ed ? (ed.icon || 'star') : 'star');
     /* ★ 선생님이 **직접 넣은 그림** (2026-08-28 · 선생님 말씀 — 「다른 컴에서도
          일반화해서 쓸 수 있도록 … 컴 안에 저장하면 그 사진을 넣으면 되는 식으로,
          사진 넣기 처럼」).
@@ -1854,26 +1901,53 @@
           있는 일이라, 다른 선생님 컴퓨터에서는 아무 소용이 없었습니다.
        ▸ 이제 기기 안 사진 보관소(App.photos)에 담습니다 — 학생 사진과 같은 곳,
          같은 방식입니다. 백업에도 함께 담겨 다른 컴퓨터로 옮겨집니다. */
-    var pic = usePicPick();           // 내 그림 넣기 (사람·기분과 같은 칸)
+    var pic = usePicPick(ed ? ed.photoId : null);   // 내 그림 넣기 (사람·기분과 같은 칸)
     var name = nameS[0].trim();
 
     function save() {
       if (!name) { App.ui.toast('활동 이름을 써 주세요.'); return; }
-      var id = App.store.addActivity({
+      var fields = {
         area: areaS[0], name: name, icon: iconS[0], defaultPlace: placeS[0].trim(),
         photoId: pic.id || null
-      });
+      };
+      if (ed) {
+        App.store.updateActivity(ed.id, fields);
+        pic.keep();
+        App.ui.toast('「' + name + '」 활동을 고쳤어요.');
+        if (p.onSaved) p.onSaved(ed.id);
+        p.onClose();
+        return;
+      }
+      var id = App.store.addActivity(fields);
+      pic.keep();
       App.ui.toast('「' + name + '」 활동을 더했어요.');
       if (p.onAdded) p.onAdded(id);
       p.onClose();
     }
-    /* 그만두면 방금 넣은 그림은 버립니다 (안 그러면 아무도 안 쓰는 사진이 남습니다) */
+    /* 그만두면 방금 넣은 그림은 버립니다 (안 그러면 아무도 안 쓰는 사진이 남습니다).
+       원래 있던 그림은 건드리지 않습니다 — 그만두기는 아무것도 안 바꿉니다. */
     function cancel() { pic.drop(); p.onClose(); }
 
-    return html`<${C.Modal} title="우리 반 활동 더하기" onClose=${cancel}
+    function del() {
+      App.ui.confirm({ title: '「' + (ed.name) + '」 활동을 지울까요?',
+        body: '이미 쓴 계획·일기는 그대로 남습니다.',
+        okText: '지울래요', cancelText: '그만두기', tone: 'danger' })
+        .then(function (ok) {
+          if (!ok) return;
+          pic.drop();
+          App.store.removeActivity(ed.id);
+          App.ui.toast('「' + ed.name + '」 활동을 지웠어요.');
+          if (p.onRemoved) p.onRemoved(ed.id);
+          p.onClose();
+        });
+    }
+
+    return html`<${C.Modal} title=${ed ? '우리 반 활동 고치기' : '우리 반 활동 더하기'} onClose=${cancel}
       actions=${html`<${React.Fragment}>
+        ${ed && html`<${C.Btn} kind="danger" icon="trash" onClick=${del}>이 활동 지우기<//>`}
         <${C.Btn} onClick=${cancel}>그만두기<//>
-        <${C.Btn} kind="ok" icon="check" disabled=${!name} onClick=${save}>이 활동 더하기<//>
+        <${C.Btn} kind="ok" icon="check" disabled=${!name}
+          onClick=${save}>${ed ? '고친 대로 저장' : '이 활동 더하기'}<//>
       <//>`}>
       <div class="stack">
         <${C.Field} label="활동 이름" value=${nameS[0]}
@@ -1928,6 +2002,7 @@
       var dup = (App.DATA.partners || []).some(function (x) { return x.name === name; });
       if (dup) { App.ui.toast('같은 이름이 이미 있어요.'); return; }
       App.store.addPartner({ name: name, icon: iconS[0], photoId: pic.id || null });
+      pic.keep();
       App.ui.toast('「' + name + '」 을(를) 더했어요.');
       p.onClose();
     }
@@ -1975,6 +2050,7 @@
       if (dup) { App.ui.toast('같은 기분이 이미 있어요.'); return; }
       App.store.addMood({ name: name, past: past, conn: past, stem: name, pre: name,
         icon: iconS[0], photoId: pic.id || null });
+      pic.keep();
       App.ui.toast('「' + name + '」 기분을 더했어요.');
       p.onClose();
     }

@@ -371,9 +371,82 @@
         defaultPlace: '강당', defaultSupplies: ['편한 옷'] }),
 
     /* ------------------------------ 실외 ------------------------------ */
-    A({ id: 'playground', area: 'outdoor', name: '놀이 기구 타기', icon: 'slide', imageKey: '놀이터',
-        planText: '놀이 기구를 탈 거예요', diaryText: '놀이 기구를 탔어요',
-        defaultPlace: '놀이터', defaultSupplies: ['물통', '모자'] }),
+    /* ★ 놀이터와 놀이공원을 **갈랐습니다** (2026-09-09 · 선생님 말씀 —
+         「놀이기구타기는 놀이동산가기에 넣어야할 것 같아서」).
+       ⛔ id 는 `playground` 그대로 둡니다 — 이름만 바꿉니다.
+          id 를 바꾸면 이 활동으로 이미 쓴 계획·일기가 학생 화면에서
+          사라집니다 (지도·포트폴리오에서도 못 찾습니다).
+       ▸ 하위는 **셋**입니다 — 한 쪽에 딱 들어가 쪽 넘김이 안 생깁니다.
+         넷째(정글짐 …)를 넣으면 두 쪽이 되어, 학생이 고르기 전에
+         넘기는 일부터 배워야 합니다 (블록놀이 여섯에서 겪었습니다). */
+    A({
+      id: 'playground', area: 'outdoor', name: '놀이터에서 놀기', icon: 'slide', imageKey: '놀이터',
+      planText: '놀이터에서 놀 거예요', diaryText: '놀이터에서 놀았어요',
+      defaultPlace: '놀이터', defaultSupplies: ['물통', '모자'],
+      children: [
+        A({ id: 'playground-swing', area: 'outdoor', name: '그네 타기', icon: 'slide', imageKey: '그네 타기',
+            planText: '그네를 탈 거예요', diaryText: '그네를 탔어요',
+            defaultPlace: '놀이터', defaultSupplies: ['물통', '모자'] }),
+        A({ id: 'playground-slide', area: 'outdoor', name: '미끄럼틀 타기', icon: 'slide', imageKey: '미끄럼틀 타기',
+            planText: '미끄럼틀을 탈 거예요', diaryText: '미끄럼틀을 탔어요',
+            defaultPlace: '놀이터', defaultSupplies: ['물통', '모자'] }),
+        A({ id: 'playground-seesaw', area: 'outdoor', name: '시소 타기', icon: 'slide', imageKey: '시소 타기',
+            planText: '시소를 탈 거예요', diaryText: '시소를 탔어요',
+            defaultPlace: '놀이터', defaultSupplies: ['물통', '모자'] })
+      ]
+    }),
+    /* 놀이공원 — 놀이터에서 「놀이 기구 타기」를 옮겨 온 자리입니다.
+       ⚠ 그림(icon)이 놀이터와 겹치지 않게 `marble` 을 씁니다. 코드 그림에는
+         관람차가 없어서 임시입니다 — images/activities/놀이공원.png 를
+         넣으면 그것이 대신 나옵니다. */
+    A({
+      id: 'amusement', area: 'outdoor', name: '놀이 기구 타기', icon: 'marble', imageKey: '놀이공원',
+      planText: '놀이 기구를 탈 거예요', diaryText: '놀이 기구를 탔어요',
+      defaultPlace: '놀이공원', defaultSupplies: ['물통', '모자', '용돈'],
+      children: [
+        A({ id: 'amusement-carousel', area: 'outdoor', name: '회전목마 타기', icon: 'marble', imageKey: '회전목마 타기',
+            planText: '회전목마를 탈 거예요', diaryText: '회전목마를 탔어요',
+            defaultPlace: '놀이공원', defaultSupplies: ['물통', '용돈'] }),
+        A({ id: 'amusement-wheel', area: 'outdoor', name: '관람차 타기', icon: 'marble', imageKey: '관람차 타기',
+            planText: '관람차를 탈 거예요', diaryText: '관람차를 탔어요',
+            defaultPlace: '놀이공원', defaultSupplies: ['물통', '용돈'] }),
+        A({ id: 'amusement-bumper', area: 'outdoor', name: '범퍼카 타기', icon: 'bike', imageKey: '범퍼카 타기',
+            planText: '범퍼카를 탈 거예요', diaryText: '범퍼카를 탔어요',
+            defaultPlace: '놀이공원', defaultSupplies: ['물통', '용돈'] })
+      ]
+    }),
+    /* 동물원 — 「무엇을 봤는지」가 일기의 알맹이라 하위를 둡니다.
+       ⚠ 이름은 `동물원 가기` 가 아니라 **`동물 구경하기`** 입니다.
+         이름에 `가기` 를 넣지 않는 것이 이 앱의 규칙입니다 (인수인계 13-8) —
+         가는 일은 여가 활동이 아니고, 장소는 따로 묻기 때문입니다. */
+    A({
+      id: 'zoo', area: 'outdoor', name: '동물 구경하기', icon: 'pet', imageKey: '동물원',
+      planText: '동물을 구경할 거예요', diaryText: '동물을 구경했어요',
+      defaultPlace: '동물원', defaultSupplies: ['물통', '모자', '가방'],
+      children: [
+        A({ id: 'zoo-lion', area: 'outdoor', name: '사자 보기', icon: 'pet', imageKey: '사자 보기',
+            planText: '사자를 볼 거예요', diaryText: '사자를 봤어요',
+            defaultPlace: '동물원', defaultSupplies: ['물통', '모자'] }),
+        A({ id: 'zoo-giraffe', area: 'outdoor', name: '기린 보기', icon: 'pet', imageKey: '기린 보기',
+            planText: '기린을 볼 거예요', diaryText: '기린을 봤어요',
+            defaultPlace: '동물원', defaultSupplies: ['물통', '모자'] }),
+        A({ id: 'zoo-monkey', area: 'outdoor', name: '원숭이 보기', icon: 'pet', imageKey: '원숭이 보기',
+            planText: '원숭이를 볼 거예요', diaryText: '원숭이를 봤어요',
+            defaultPlace: '동물원', defaultSupplies: ['물통', '모자'] }),
+        A({ id: 'zoo-feed', area: 'outdoor', name: '먹이 주기', icon: 'food', imageKey: '먹이 주기',
+            planText: '먹이를 줄 거예요', diaryText: '먹이를 줬어요',
+            defaultPlace: '동물원', defaultSupplies: ['물통', '가방'] })
+      ]
+    }),
+    /* 키즈카페 — **하위를 두지 않습니다.** 안에서 하는 일이 아이마다 제각각이라
+       갈래를 못 만들고, 억지로 나누면 하위 화면만 늘어납니다.
+       ⚠ `양말` 은 D.supplies(여덟)에 **넣지 않았습니다** — 그 목록은 화면에서
+         앞 여덟만 쓰기 때문에(plan.js 의 `base.slice(0, 8)`), 아홉째를 더하면
+         **말없이 잘려 안 보입니다.** 여기 defaultSupplies 에 적어 두면 plan.js 가
+         고르는 칸 맨 앞에 끼워 넣습니다 — 줄넘기·공과 같은 방식입니다. */
+    A({ id: 'kidscafe', area: 'outdoor', name: '키즈카페에서 놀기', icon: 'blocks', imageKey: '키즈카페',
+        planText: '키즈카페에서 놀 거예요', diaryText: '키즈카페에서 놀았어요',
+        defaultPlace: '키즈카페', defaultSupplies: ['양말', '물통', '용돈'] }),
     A({ id: 'museum', area: 'outdoor', name: '전시 구경하기', icon: 'museum', imageKey: '박물관',
         planText: '전시를 구경할 거예요', diaryText: '전시를 구경했어요',
         defaultPlace: '박물관', defaultSupplies: ['가방', '물통'] }),
@@ -486,11 +559,12 @@
       'yoga', 'gymnastics', 'dance'                    // 몸 움직이기
     ],
     outdoor: [
-      'playground', 'stationery', 'karaoke',           // 가까운 곳에서
+      'playground', 'kidscafe', 'stationery', 'karaoke',   // 가까운 곳에서
       'ball', 'jumprope',                              // 운동장에서 몸 쓰기
       'park', 'bike', 'walk', 'garden', 'pet-out',     // 바깥에서 몸 쓰고 돌보기
       'flower', 'photo',                               // 보고 담기
       'restaurant', 'cafe', 'picnic', 'camping',       // 먹고 쉬기
+      'amusement', 'zoo',                              // 나들이 가서 크게 놀기
       'library', 'cinema', 'artmuseum', 'museum'       // 문화 시설에서
     ]
   };

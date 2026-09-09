@@ -1058,6 +1058,9 @@ textarea.field.diary-write:focus{
 
 /* ============================ 모달 ============================ */
 
+/* 확인창(App.ui.confirm)은 다른 창 **위에** 뜹니다 — 까닭은 common.js 의
+   C.ConfirmModal 주석에 적어 두었습니다 (2026-09-09). */
+.mask.top{ z-index:70; }
 .mask{
   position:fixed; inset:0; z-index:60;
   background:rgba(74,51,35,.42);
@@ -2180,6 +2183,23 @@ input.cs-name{ width:9em; max-width:100%; text-align:center; }
   display:inline-block; letter-spacing:0;
   transform:scaleX(var(--pen-wide));
 }
+/* ★★ 온점(.)·반점(,) 만 든 칸은 **왼쪽 아래 구석**에 붙입니다
+       (2026-09-09 · 선생님 말씀 — 「마침표가 칸의 중앙에 배치되어
+        따라쓰기에도 아이들이 마침표를 가운데로 쓰고 있는데 …
+        맞춤법에 맞게 안쪽에 마침표를 붙여 쓸 수 있게」).
+     원고지 맞춤법에서 온점·반점은 칸 한가운데가 아니라 왼쪽 아래에
+     찍습니다. 가운데에 놓아 두면 따라 쓰는 학생이 **본 대로** 가운데에
+     찍고, 그것이 굳어집니다.
+   ⚠ 물음표·느낌표는 가운데가 맞습니다 — `App.isLowPunct` 가 온점·반점만
+     골라 이 `low` 를 붙입니다 (korean.js).
+   ⚠ 칸 하나에 **글자+마침표**가 함께 든 칸(원고지 규칙 4)에는 붙지
+     않습니다 — 그 칸은 글자가 주인이라 가운데로 두어야 합니다.
+   ▸ 여백은 `em` 입니다. 칸 크기에 따라 글자 크기가 달라지므로(칸 수가
+     10~20으로 바뀝니다) px 로 박으면 작은 칸에서 마침표가 밖으로 밀립니다. */
+.pd-box.low,
+.pd-hintbox.low{ align-items:flex-end; justify-content:flex-start; }
+.pd-box.low .pd-ch,
+.pd-hintbox.low .pd-ch{ padding-left:.2em; transform-origin:left bottom; }
 /* 인쇄 모양 3가지 — **단계마다 고를 수 있는 것이 다릅니다** (`MODES_BY_LEVEL`)
      t-text  1단계 `글자` · 3단계 `내가 쓴 글` : 글이 그대로 나옵니다
      t-trace 2단계 `따라 쓰기`               : 연한 회색 — 그 위에 따라 씁니다
@@ -6382,3 +6402,22 @@ textarea.field.diary-write,
   display:inline-block; height:2em; width:auto; max-width:min(100%, 20em);
   vertical-align:middle; border-bottom:2px solid #333;
 }
+
+/* ═══════ 우리 반 활동 「그 자리에서 고치기」 (2026-09-09) ═══════
+   카드(.pick)는 그 자체가 <button> 이라 안에 단추를 넣을 수 없습니다.
+   그래서 카드를 이 칸으로 감싸고 연필 단추를 오른쪽 위에 얹습니다.
+   ⚠ .pick-holder 가 격자 칸이 되므로 카드 높이를 100% 로 늘립니다 —
+     안 그러면 같은 줄의 다른 카드보다 짧아 보입니다. */
+.pick-holder{ position:relative; display:grid; min-width:0; }
+.pick-holder > .pick{ height:100%; }
+.pick-edit{
+  position:absolute; top:-10px; left:-10px;
+  width:40px; height:40px; border-radius:999px;
+  border:2px solid var(--line); background:#fff; color:var(--ink-soft);
+  font-size:1.05rem; line-height:1; cursor:pointer;
+  display:grid; place-items:center;
+  box-shadow:var(--shadow);
+}
+.pick-edit:hover{ border-color:var(--sel-line); color:var(--sel-line); }
+.pick-edit:active{ transform:translateY(1px); }
+@media print{ .pick-edit{ display:none; } }

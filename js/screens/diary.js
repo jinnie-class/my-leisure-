@@ -170,6 +170,7 @@
     /* 학급 특성에 맞는 활동을 그 자리에서 바로 더할 수 있게 합니다.
        (선생님 설정 → 학생 화면에 도구 보이기 에서 끌 수 있습니다) */
     var canAdd = !student || student.addTools !== false;
+    var editS = useState(null);            // 우리 반 활동 그 자리에서 고치기
 
     if (!areaS[0]) {
       return html`<${React.Fragment}>
@@ -222,7 +223,12 @@
       <//>`;
     }
     var cards = App.visibleCards(student, areaS[0]);
-    var pages = Math.max(1, Math.ceil(cards.length / PAGE_SIZE));
+    /* ⛔⛔ 「＋ 활동 더하기」 카드도 **한 칸을 차지합니다** (2026-09-09 · 선생님 말씀 —
+         「활동을 추가하니 두줄로 행이 생기는 현상」). 계획하기와 같은 규칙입니다 —
+         활동만 세어 쪽을 나누고 더하기 카드를 덤으로 얹으면, 꽉 찬 쪽에서
+         네 번째가 되어 둘째 줄이 생깁니다. */
+    var slotCount = cards.length + (canAdd ? 1 : 0);
+    var pages = Math.max(1, Math.ceil(slotCount / PAGE_SIZE));
     var page = Math.min(pageS[0], pages - 1);
     return html`<${React.Fragment}>
       <${C.Question} bar=${true} note=${p.note} speakText="무엇을 했나요?"
@@ -233,6 +239,7 @@
           var kids = App.visibleChildren(student, c);
           return html`<${C.ActivityPick} key=${c.id} activity=${c} childCount=${kids.length}
             selected=${App.cardIdOf(p.value) === c.id}
+            onEdit=${canAdd && c.custom ? function (a) { editS[1](a); } : null}
             onClick=${function () {
               /* ⚠ 쪽 번호를 **0 으로 되돌립니다** — 대표 활동과 하위 활동이
                    같은 pageS 를 쓰므로, 3쪽에서 들어가면 하위 활동이 빈 쪽부터
@@ -254,7 +261,9 @@
       ${App.arrowPager(page, pages, function (n) { pageS[1](n); }, '활동')}
       ${addS[0] && html`<${C.AddActivityModal} area=${areaS[0]}
         onClose=${function () { addS[1](false); }}
-        onAdded=${function (id) { pageS[1](Math.ceil((cards.length + 1) / PAGE_SIZE) - 1); }} />`}
+        onAdded=${function (id) { pageS[1](Math.floor(cards.length / PAGE_SIZE)); }} />`}
+      ${editS[0] && html`<${C.AddActivityModal} activity=${editS[0]}
+        onClose=${function () { editS[1](null); }} />`}
     <//>`;
   };
 

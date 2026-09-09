@@ -473,9 +473,20 @@
           일기·지도의 여섯은 그대로입니다. */
     var PLAN_PER = 3;
     var cards = App.visibleCards(student, draft.area);
-    var pageCount = Math.max(1, Math.ceil(cards.length / PLAN_PER));
+    /* ⛔⛔ 「＋ 활동 더하기」 카드도 **한 칸을 차지합니다** (2026-09-09 · 선생님 말씀 —
+         「활동을 추가하니 두줄로 행이 생기는 현상」).
+         예전에는 활동만 세어 쪽을 나누고, 마지막 쪽에 더하기 카드를 **덤으로**
+         얹었습니다. 마지막 쪽이 꽉 찬 세 장이면 네 번째가 되어 **둘째 줄**이
+         생기고, 카드가 그만큼 눌립니다.
+       ▸ 이제 더하기 카드까지 세어서 쪽을 나눕니다 — 한 줄은 늘 셋입니다. */
+    var slotCount = cards.length + (canAdd ? 1 : 0);
+    var pageCount = Math.max(1, Math.ceil(slotCount / PLAN_PER));
     var page = Math.min(pageS[0], pageCount - 1);
     var pageCards = cards.slice(page * PLAN_PER, page * PLAN_PER + PLAN_PER);
+    /* 더하기 카드는 **맨 끝 칸**에만 나옵니다 (마지막 쪽의 마지막 자리) */
+    var showAdd = canAdd && page === pageCount - 1;
+    /* 고치기 창 — 우리 반 활동을 그 자리에서 고치거나 지웁니다 */
+    var editS = useState(null);
 
     /* ⛔⛔ **장소를 미리 채우지 않습니다** (2026-08-28 · 선생님 말씀 —
          「장소 미리 정하기 기능 삭제」).
@@ -776,6 +787,11 @@
         else if (subCard.id === 'make') subQ = '무엇을 만들까요?';
         else if (subCard.id === 'collect') subQ = '무엇을 모을까요?';
         else if (subCard.id === 'toy') subQ = '어떤 놀잇감으로 놀까요?';
+        /* ★ 2026-09-09 — 이 셋도 자동으로 만들면 말이 어긋납니다.
+             `어떤 놀이터에서 놀기를 할까요?` · `어떤 동물 구경하기를 할까요?` */
+        else if (subCard.id === 'playground') subQ = '놀이터에서 무엇을 할까요?';
+        else if (subCard.id === 'amusement') subQ = '어떤 놀이 기구를 탈까요?';
+        else if (subCard.id === 'zoo') subQ = '어떤 동물을 볼까요?';
         /* ★ 하위 활동도 **한 쪽에 셋**입니다 (2026-08-28 · 선생님 말씀 —
              「6개가 나오네? 이것도 3개씩 나오게」). 블록놀이처럼 여섯 가지가
              있으면 두 줄로 늘어서서 카드가 눌립니다.
@@ -825,14 +841,17 @@
               var kids = App.visibleChildren(student, c);
               return html`<${C.ActivityPick} key=${c.id} activity=${c} childCount=${kids.length}
                 selected=${draft.cardId === c.id}
+                onEdit=${canAdd && c.custom ? function (a) { editS[1](a); } : null}
                 onClick=${function () { chooseCard(c); }} />`;
             })}
-            ${canAdd && page === pageCount - 1 &&
+            ${showAdd &&
               html`<${C.AddActivityCard} onClick=${function () { addS[1](true); }} />`}
           <//>
           ${addS[0] && html`<${C.AddActivityModal} area=${draft.area}
             onClose=${function () { addS[1](false); }}
-            onAdded=${function () { pageS[1](Math.ceil((cards.length + 1) / PLAN_PER) - 1); }} />`}
+            onAdded=${function () { pageS[1](Math.floor(cards.length / PLAN_PER)); }} />`}
+          ${editS[0] && html`<${C.AddActivityModal} activity=${editS[0]}
+            onClose=${function () { editS[1](null); }} />`}
           <!-- ★ 쪽 넘기는 단추에서 '다음' 이라는 말을 뺐습니다.
                  아래 넘어가는 단추도 '다음' 이라, 한 화면에 '다음' 이 둘이 되어
                  학생이 어느 것을 눌러야 하는지 헷갈렸습니다.

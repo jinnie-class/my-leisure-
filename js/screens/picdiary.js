@@ -520,7 +520,8 @@
             var cells = [];
             for (var i = 0; i < titleCells; i++) cells.push(titleText.charAt(i) || '');
             return cells.map(function (ch, i) {
-              return html`<span key=${i} class="pd-box"><span class="pd-ch">${ch}</span></span>`;
+              return html`<span key=${i} class=${'pd-box' + (App.isLowPunct(ch) ? ' low' : '')}>
+                <span class="pd-ch">${ch}</span></span>`;
             });
           })()}
         </div>`
@@ -731,7 +732,9 @@
                       ${rows.map(function (row, r) {
                         return row.map(function (ch, c) {
                           var two = String(ch).length > 1;
-                          return html`<span key=${r + '-' + c} class="pd-hintbox"
+                          var low = App.isLowPunct(ch);
+                          return html`<span key=${r + '-' + c}
+                            class=${'pd-hintbox' + (low ? ' low' : '')}
                             style=${{ height: cell + 'px' }}>
                             <span class=${'pd-ch' + (two ? ' two' : '')}>${ch}</span></span>`;
                         });
@@ -861,7 +864,9 @@
                 /* 한 칸에 글자+마침표가 함께 들어간 칸(원고지 규칙 4)은
                    글자를 조금 줄여야 칸 선을 넘지 않습니다 */
                 var two = String(ch).length > 1;
-                return html`<span key=${r + '-' + c} class="pd-box">
+                /* 온점·반점만 든 칸은 **왼쪽 아래**에 붙입니다 (원고지 맞춤법) */
+                var low = App.isLowPunct(ch);
+                return html`<span key=${r + '-' + c} class=${'pd-box' + (low ? ' low' : '')}>
                   <span class=${'pd-ch' + (two ? ' two' : '')}>${ch}</span></span>`;
               });
             })}

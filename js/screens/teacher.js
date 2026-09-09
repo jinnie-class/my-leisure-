@@ -77,6 +77,7 @@
     var fileRef = useRef(null);
     var markOpen = useState(null);
     var newActS = useState(null);          // '우리 반 활동 더하기' 창
+    var editActS = useState(null);         // '우리 반 활동 고치기' 창
     var newPartnerS = useState(false);     // '함께하는 사람 더하기' 창
     var newMoodS = useState(false);        // '기분 더하기' 창
     var recListS = useState(false);        // 11번 '기록 모두 보기' 창
@@ -492,6 +493,9 @@
                     <span class="addact-pic sm"><${C.ActivityArt} activity=${App.act(a.id)} /></span>
                     <b class="grow small">${a.name}</b>
                     ${a.defaultPlace && html`<span class="chip">${a.defaultPlace}</span>`}
+                    <!-- 이름·장소·그림을 여기서 바로 고칩니다 (2026-09-09) -->
+                    <button type="button" class="tchoice sm"
+                      onClick=${function () { editActS[1](App.act(a.id)); }}>고치기</button>
                     <button type="button" class="tchoice sm danger"
                       onClick=${function () {
                         App.ui.confirm({ title: '「' + a.name + '」 활동을 지울까요?',
@@ -710,6 +714,8 @@
         onClose=${function () { newMoodS[1](false); }} />`}
       ${newActS[0] && html`<${C.AddActivityModal} area=${newActS[0].area}
         onClose=${function () { newActS[1](null); }} />`}
+      ${editActS[0] && html`<${C.AddActivityModal} activity=${editActS[0]}
+        onClose=${function () { editActS[1](null); }} />`}
     </div>`;
   };
 })();

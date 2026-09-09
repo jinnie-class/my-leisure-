@@ -359,6 +359,27 @@
       });
     },
 
+    /* ★ 더한 활동을 **그 자리에서 고칩니다** (2026-09-09 · 선생님 말씀 —
+         「활동을 추가하고 잘못되었을 경우 다시 설정으로 가야하는 번거로움」).
+       ▸ 이름을 고치면 문장(planText·diaryText)은 activities.js 가 **다시**
+         만듭니다 — 여기에 문장을 담아 두지 않기 때문입니다. 그래서 이름만
+         고쳐도 계획·일기 문장이 저절로 따라옵니다.
+       ▸ 그림을 바꾸면 **예전 그림은 지웁니다** — 안 그러면 아무도 안 쓰는
+         사진이 보관소에 쌓여 백업 파일만 커집니다 (removeActivity 와 같은 규칙). */
+    updateActivity: function (id, patch) {
+      var was = (Store.get().customActivities || []).filter(function (a) { return a.id === id; })[0];
+      if (!was || !patch) return;
+      if (Object.prototype.hasOwnProperty.call(patch, 'photoId')
+        && was.photoId && was.photoId !== patch.photoId && App.photos) {
+        App.photos.remove(was.photoId);
+      }
+      set(function (x) {
+        x.customActivities = (x.customActivities || []).map(function (a) {
+          return a.id === id ? Object.assign({}, a, patch) : a;
+        });
+      });
+    },
+
     removeActivity: function (id) {
       /* 직접 넣은 그림도 함께 지웁니다 — 안 지우면 아무도 안 쓰는 사진이
          보관소에 계속 쌓여 백업 파일만 커집니다. */
