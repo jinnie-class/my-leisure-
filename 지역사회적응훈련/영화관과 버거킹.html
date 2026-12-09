@@ -20,6 +20,9 @@ img{max-width:100%;display:block}
 h1{font-size:40px;margin:.2em 0}
 .home-title{font-size:36px;line-height:1.3;word-break:keep-all}
 .home-title .walk{white-space:nowrap}
+.home-title .date{display:block;font-size:24px;color:var(--blue);font-weight:800}
+.home-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.home-q{margin:0;font-size:30px;font-weight:800;color:var(--ink)}
 h2{font-size:32px;margin:.1em 0 .3em}
 .big{font-size:30px}
 .muted{color:var(--muted)}
@@ -57,7 +60,7 @@ h2{font-size:32px;margin:.1em 0 .3em}
 .say{background:#fff3c4;border-radius:999px;width:60px;height:60px;font-size:30px;flex:none;display:inline-flex;align-items:center;justify-content:center}
 
 /* 처음 화면 */
-.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1;align-content:center}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .home-btn{border-radius:32px;padding:30px 20px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:38px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.18)}
 .home-btn .em{font-size:120px;line-height:1}
 .home-btn small{font-size:22px;font-weight:700;opacity:.9}
@@ -405,10 +408,11 @@ ACT.home = ()=>{ closeModal(); speechSynthesis && speechSynthesis.cancel && spee
   render(`
   <div class="wrap">
     <div class="row" style="align-items:center">
-      <h1 class="grow home-title">2026년 12월 11일(금요일)<br>서울남부초 개별학습반 지역사회 이용하기 <span class="walk">🚶‍♀️🚶</span></h1>
+      <h1 class="grow home-title"><span class="date">2026년 12월 11일(금요일)</span>서울남부초 개별학습반 지역사회 이용하기 <span class="walk">🚶‍♀️🚶</span></h1>
       <button class="pill" data-go="teacher">⚙️ 선생님</button>
     </div>
-    <p class="big muted" style="margin:0">우리는 어디에서 무엇을 이용하나요?</p>
+    <div class="home-main">
+    <p class="home-q">우리는 어디에서 무엇을 이용하나요?</p>
     <div class="home-grid">
       <button class="home-btn movie" data-go="movie" data-arg="0">
         <span class="em">🎬</span>영화관 가기<small>영화 알아보기 · 영화관 예절</small>
@@ -416,6 +420,7 @@ ACT.home = ()=>{ closeModal(); speechSynthesis && speechSynthesis.cancel && spee
       <button class="home-btn burger" data-go="kStart">
         <span class="em">🍔</span>햄버거 사 먹기<small>키오스크로 ${won(S.budget)} 안에서 주문</small>
       </button>
+    </div>
     </div>
   </div>`, "우리는 어디에서 무엇을 이용하나요? 영화관 가기, 햄버거 사 먹기 중에서 골라요.");
 };
