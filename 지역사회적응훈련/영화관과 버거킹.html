@@ -302,13 +302,16 @@ function loadSettings(){
     budget: (s && s.budget>0) ? s.budget : 7000,
     hints:  (s && typeof s.hints==="boolean") ? s.hints : true,
     voice:  (s && typeof s.voice==="boolean") ? s.voice : true,
+    voiceName: (s && typeof s.voiceName==="string") ? s.voiceName : "",
+    rate:   (s && s.rate>0) ? s.rate : 0.9,
+    pitch:  (s && s.pitch>0) ? s.pitch : 1.1,
     menu
   };
 }
 function saveSettings(){
   const prices = {};
   for (const k in S.menu) S.menu[k].forEach(it=>prices[it.id]={price:it.price,set:it.set||0});
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({budget:S.budget,hints:S.hints,voice:S.voice,prices})); } catch(e){}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({budget:S.budget,hints:S.hints,voice:S.voice,voiceName:S.voiceName,rate:S.rate,pitch:S.pitch,prices})); } catch(e){}
 }
 let S = loadSettings();
 
@@ -316,16 +319,30 @@ let S = loadSettings();
 const $app = document.getElementById("app");
 const won = n => n.toLocaleString("ko-KR") + "원";
 function esc(t){ return String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function say(text){
-  if (!S.voice) return;
+/* 한국어 목소리 목록 — 좋은 목소리가 앞에 오게 */
+function koVoices(){
+  let list = [];
+  try { list = speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang) || /korean|한국/i.test(v.name)); } catch(e){}
+  const score = v => (/natural|online/i.test(v.name)?0:/google/i.test(v.name)?1:/sunhi|injoon|hyunsu|yuna|siri/i.test(v.name)?2:3);
+  return list.sort((a,b)=>score(a)-score(b));
+}
+function pickVoice(name){
+  const list = koVoices();
+  return list.find(v=>v.name===(name ?? S.voiceName)) || list[0] || null;
+}
+function speakWith(text, opt){
   try{
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR"; u.rate = 0.9;
-    const v = speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));
+    u.lang = "ko-KR"; u.rate = opt.rate; u.pitch = opt.pitch;
+    const v = pickVoice(opt.voiceName);
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   }catch(e){}
+}
+function say(text){
+  if (!S.voice) return;
+  speakWith(text, S);
 }
 let actx = null;
 function tone(kind){
@@ -870,6 +887,7 @@ ACT.teacher = ()=>{
     <label class="tog">💰 쓸 수 있는 돈 <input type="number" id="budget" step="500" min="1000" value="${S.budget}" style="width:140px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:10px"> 원</label>
     <label class="tog"><input type="checkbox" id="hints" ${S.hints?"checked":""}> 👆 단서 보이기 (다음에 누를 곳 반짝임 · 모자란 메뉴 흐리게 · 아래 안내 문장)</label>
     <label class="tog"><input type="checkbox" id="voice" ${S.voice?"checked":""}> 🔊 소리 내어 읽어 주기</label>
+    <div class="tog" style="flex-wrap:wrap" id="voiceBox">${voiceControls()}</div>
     <h2 style="margin-top:14px">가격 고치기</h2>
     <p class="muted" style="font-size:18px;margin-top:0">처음 넣어 둔 가격은 블로그 「버거킹 메뉴 가격 총정리, 2026 최신 버전」(2026. 7. 3.)과 2026년 2월 가격 인상 기사(와퍼주니어 5,000원 · 와퍼 세트 9,600원)를 바탕으로 했어요. <b>할인가</b>(와퍼주니어 2,900원, 치즈스틱 1,500원 등)는 끝났을 수 있어서 넣지 않았어요. 세트 가격은 「올데이킹」 세트 값이에요. 가는 매장 메뉴판과 다르면 여기서 고쳐 주세요.</p>
     <div style="overflow-x:auto"><table class="set-table"><tr><th>메뉴</th><th>단품</th><th>세트</th></tr>
@@ -885,6 +903,7 @@ ACT.saveTeacher = ()=>{
   if (b>=500) S.budget = Math.round(b);
   S.hints = document.getElementById("hints").checked;
   S.voice = document.getElementById("voice").checked;
+  const vo = readVoiceControls(); S.voiceName = vo.voiceName; S.rate = vo.rate; S.pitch = vo.pitch;
   document.querySelectorAll("input[data-id]").forEach(inp=>{
     const it = findItem(inp.dataset.id), v = Math.round(+inp.value);
     if (it && v>0) it[inp.dataset.f] = v;
@@ -896,8 +915,35 @@ ACT.resetSettings = ()=>{
   S = loadSettings(); ACT.teacher();
 };
 
+/* 목소리 고르기 (선생님 화면) */
+function voiceControls(){
+  const list = koVoices(), cur = pickVoice();
+  const nice = n => n.replace(/^Microsoft\s*/,"").replace(/\s*-\s*Korean.*$/,"").replace(/\(Korean.*?\)/,"").trim();
+  const opts = list.length
+    ? list.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${esc(nice(v.name))}${/natural|online/i.test(v.name)?" ⭐자연스러움":""}</option>`).join("")
+    : `<option value="">(한국어 목소리를 찾는 중…)</option>`;
+  return `<span>🗣️ 목소리</span>
+    <select id="vName" style="font:inherit;font-size:20px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;max-width:100%">${opts}</select>
+    <span style="font-size:20px">빠르기</span><input type="range" id="vRate" min="0.6" max="1.3" step="0.05" value="${S.rate}" style="width:140px">
+    <span style="font-size:20px">높낮이</span><input type="range" id="vPitch" min="0.5" max="1.8" step="0.05" value="${S.pitch}" style="width:140px">
+    <button class="pill" data-go="testVoice">▶ 들어 보기</button>
+    <span class="muted" style="font-size:17px;width:100%;font-weight:600">이 기기에 있는 한국어 목소리 ${list.length}개. <b>Microsoft Edge</b>로 열면 「SunHi · InJoon」 같은 자연스러운 목소리가, <b>크롬</b>으로 열면 「Google 한국의」 목소리가 더 생겨요.</span>`;
+}
+function readVoiceControls(){
+  const n = document.getElementById("vName"), r = document.getElementById("vRate"), p = document.getElementById("vPitch");
+  return { voiceName: n ? n.value : S.voiceName, rate: r ? +r.value : S.rate, pitch: p ? +p.value : S.pitch };
+}
+ACT.testVoice = ()=>speakWith("안녕하세요! 오늘은 치이카와 영화를 보고, 햄버거를 사 먹어요.", readVoiceControls());
+
 /* 목소리 목록이 늦게 오는 브라우저 대비 */
-try { speechSynthesis.onvoiceschanged = ()=>{}; speechSynthesis.getVoices(); } catch(e){}
+try {
+  speechSynthesis.onvoiceschanged = ()=>{
+    const box = document.getElementById("voiceBox");
+    if (box){ const keep = readVoiceControls(); box.innerHTML = voiceControls();
+      if (keep.voiceName) { const s=document.getElementById("vName"); if ([...s.options].some(o=>o.value===keep.voiceName)) s.value = keep.voiceName; } }
+  };
+  speechSynthesis.getVoices();
+} catch(e){}
 ACT.home();
 </script>
 </body>
