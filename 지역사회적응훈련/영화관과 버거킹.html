@@ -64,11 +64,14 @@ h2{font-size:32px;margin:.1em 0 .3em}
 .home-btn:active{transform:translateY(4px)}
 
 /* 영화 */
-.movie-head{display:flex;gap:28px;align-items:stretch}
-.movie-head .info{flex:1;min-width:0}
-.pwrap{flex:none;aspect-ratio:317/447;border-radius:20px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.movie-head{flex:1;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:12px 28px;min-height:0}
+.movie-head .mh-blank{grid-column:1;grid-row:1}
+.movie-head .mh-title{grid-column:2;grid-row:1;align-items:center}
+.movie-head .pwrap{grid-column:1;grid-row:2}
+.movie-head .info{grid-column:2;grid-row:2;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.pwrap{flex:none;border-radius:20px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .poster{width:100%;height:100%;object-fit:cover;display:block}
-.fact{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:8px 16px;margin:8px 0;font-size:25px;box-shadow:0 3px 0 var(--line)}
+.fact{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:10px 18px;margin:0;font-size:26px;box-shadow:0 3px 0 var(--line)}
 .fact .ic{font-size:40px;width:56px;text-align:center}
 .fact b{color:var(--blue)}
 .friends{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
@@ -231,9 +234,9 @@ h2{font-size:32px;margin:.1em 0 .3em}
   body{font-size:20px}
   h1{font-size:32px} h2{font-size:28px}
   .home-grid,.where,.manners{grid-template-columns:1fr}
-  .movie-head{flex-direction:column;align-items:center}
+  .movie-head{display:flex;flex-direction:column;align-items:center} .movie-head .mh-blank{display:none} .movie-head .mh-title{width:100%}
   .movie-head .info{width:100%}
-  .pwrap{width:min(320px,100%)}
+  .pwrap{width:min(320px,100%);aspect-ratio:317/447}
   .home-btn{min-height:200px} .home-btn .em{font-size:84px}
   .friends{grid-template-columns:repeat(3,1fr)}
   .story{grid-template-columns:1fr}
@@ -483,10 +486,11 @@ const MOVIE = {};
 MOVIE.intro = (i)=>{
   render(`${movieTop(i)}<div class="wrap">
     <div class="movie-head">
+      <div class="mh-blank"></div>
+      <div class="row mh-title"><h2 class="grow" style="margin:0">오늘 볼 영화</h2><button class="say" data-go="sayIntro">🔊</button></div>
       <div class="pwrap"><img class="poster" src="${IMG.poster}" alt="영화 포스터"></div>
       <div class="info">
-        <div class="row" style="align-items:center"><h2 class="grow">오늘 볼 영화</h2><button class="say" data-go="sayIntro">🔊</button></div>
-        <div class="fact"><span class="ic">🎬</span><div>제목<br><b style="font-size:30px">극장판 치이카와:<br>인어 섬의 비밀</b></div></div>
+        <div class="fact"><span class="ic">🎬</span><div>제목<br><b style="font-size:32px;white-space:nowrap">극장판 치이카와: 인어 섬의 비밀</b></div></div>
         <div class="fact"><span class="ic">⏰</span><div><b>99분</b> 동안 봐요 <span class="muted">(1시간 40분쯤)</span></div></div>
         <div class="fact"><span class="ic">👨‍👩‍👧</span><div><b>전체관람가</b> — 누구나 볼 수 있어요</div></div>
         <div class="fact"><span class="ic">📅</span><div><b>9월 30일</b>에 처음 나왔어요 (개봉)</div></div>
