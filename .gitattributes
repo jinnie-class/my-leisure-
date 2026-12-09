@@ -7,3 +7,6 @@
 *.jpeg binary
 *.gif binary
 *.ico binary
+
+# 영상도 그대로 둡니다
+*.mp4 binary
