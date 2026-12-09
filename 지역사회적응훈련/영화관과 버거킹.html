@@ -81,13 +81,17 @@ h2{font-size:32px;margin:.1em 0 .3em}
 .fact{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:10px 18px;margin:0;font-size:26px;word-break:keep-all;min-width:0;box-shadow:0 3px 0 var(--line)}
 .fact .ic{font-size:40px;width:56px;text-align:center}
 .fact b{color:var(--blue)}
-.friends{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px}
-.friends .fbreak{flex-basis:100%;height:0}
-.friend-say{align-self:center;width:fit-content;max-width:100%;margin-top:12px;font-size:26px;font-weight:700;padding:10px 28px;text-align:center}
-.friend{width:clamp(110px,calc((100vh - 530px) / 2),230px);background:#fff;border-radius:22px;padding:8px;text-align:center;box-shadow:0 4px 0 var(--line);font-weight:900;font-size:24px}
+.friends-body{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:18px}
+.friends{display:flex;justify-content:center;gap:22px}
+.friends .fbreak{display:none}
+.friend{flex:1;max-width:220px;background:#fff;border-radius:22px;padding:8px;text-align:center;box-shadow:0 4px 0 var(--line);font-weight:900;font-size:24px;border:5px solid transparent;transition:transform .2s}
 .friend .ph{aspect-ratio:1;border-radius:16px;overflow:hidden;background:#f6efe6;margin-bottom:4px}
 .friend .ph img{width:100%;height:100%;object-fit:cover}
-.friend.picked{outline:6px solid var(--yellow)}
+.friend.picked{border-color:var(--yellow);transform:translateY(-10px) scale(1.06);animation:glow 1.2s ease-in-out infinite;position:relative;z-index:1}
+.friend.picked::before{content:"⭐";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:34px}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,170,0,.9),0 4px 0 var(--line)}50%{box-shadow:0 0 0 14px rgba(255,170,0,0),0 4px 0 var(--line)}}
+.friend-say{align-self:center;width:fit-content;max-width:100%;font-size:26px;font-weight:700;padding:12px 32px;text-align:center;line-height:1.45}
+.friend-say .fn{display:block;font-size:40px;font-weight:900;color:var(--blue)}
 .story-body{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:14px;padding-bottom:6px}
 .story{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;width:100%}
 .story .card{text-align:center;font-size:27px;font-weight:700;line-height:1.3;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;word-break:keep-all}
@@ -247,7 +251,7 @@ h2{font-size:32px;margin:.1em 0 .3em}
   .movie-head .info{width:100%}
   .pwrap{width:min(320px,100%);aspect-ratio:317/447}
   .home-btn{min-height:200px} .home-btn .em{font-size:84px}
-  .friend{width:calc(33% - 12px)} .friends .fbreak{display:none}
+  .friends{flex-wrap:wrap;gap:14px} .friend{flex:none;width:calc(33% - 12px)}
   .story{grid-template-columns:1fr}
   .mcard{width:calc(50% - 12px);min-height:190px;font-size:24px} .mcard .em{font-size:72px} .mhead{font-size:28px}
   .steps{display:grid;grid-template-columns:repeat(2,1fr)} .steps .arrow{display:none}
@@ -434,11 +438,11 @@ ACT.home = ()=>{ closeModal(); speechSynthesis && speechSynthesis.cancel && spee
    ===================================================== */
 const MOVIE_STEPS = ["intro","friends","story","order1","order2","seat","mannersOk","mannersNo","quiz","done"];
 const FRIENDS = [
-  {k:"chiikawa", name:"치이카와", say:"치이카와. 작고 하얀 친구예요. 잘 울지만 용감해요."},
-  {k:"hachiware",name:"하치와레", say:"하치와레. 머리가 파란 고양이 친구예요. 노래를 좋아해요."},
-  {k:"usagi",    name:"우사기",   say:"우사기. 노란 토끼 친구예요. 우라! 하고 소리쳐요."},
-  {k:"kurimanju",name:"쿠리만쥬", say:"쿠리만쥬. 밤만쥬처럼 생긴 친구예요."},
-  {k:"momonga",  name:"모몽가",   say:"모몽가. 하얀 날다람쥐 친구예요. 떼를 잘 써요."}
+  {k:"chiikawa", name:"치이카와", desc:"작고 하얀 친구예요. 잘 울지만 용감해요.", say:"치이카와. 작고 하얀 친구예요. 잘 울지만 용감해요."},
+  {k:"hachiware",name:"하치와레", desc:"머리가 파란 고양이 친구예요. 노래를 좋아해요.", say:"하치와레. 머리가 파란 고양이 친구예요. 노래를 좋아해요."},
+  {k:"usagi",    name:"우사기",   desc:"노란 토끼 친구예요. 우라! 하고 소리쳐요.", say:"우사기. 노란 토끼 친구예요. 우라! 하고 소리쳐요."},
+  {k:"kurimanju",name:"쿠리만쥬", desc:"밤만쥬처럼 생긴 친구예요.", say:"쿠리만쥬. 밤만쥬처럼 생긴 친구예요."},
+  {k:"momonga",  name:"모몽가",   desc:"하얀 날다람쥐 친구예요. 떼를 잘 써요.", say:"모몽가. 하얀 날다람쥐 친구예요. 떼를 잘 써요."}
 ];
 const ORDER = [
   {em:"🎟️", t:"표를 받아요",          s:"선생님이 표를 나눠 줘요."},
@@ -527,21 +531,28 @@ MOVIE.friends = (i)=>{
   const cards = FRIENDS.map((f,k)=>`
     <button class="friend ${mv.picked===k?'picked':''}" data-go="pickFriend" data-arg="${k}">
       <div class="ph"><img src="${IMG[f.k]}" alt="${f.name}"></div>${f.name}
-    </button>${k===1?'<div class="fbreak"></div>':''}`).join("");
+    </button>`).join("");
   render(`${movieTop(i)}<div class="wrap">
     <div class="row" style="align-items:center"><h2 class="grow">영화에 나오는 친구들</h2><button class="say" data-go="sayFriends">🔊</button></div>
-    <p class="big muted center" style="margin:0 0 8px">친구를 눌러 보세요. 이름을 말해 줘요.</p>
+    <div class="friends-body">
+    <p class="big muted center" style="margin:0">친구를 눌러 보세요. 이름을 말해 줘요.</p>
     <div class="friends">${cards}</div>
-    <div class="card friend-say" id="friendSay">${mv.picked!=null?esc(FRIENDS[mv.picked].say):"👆 누르면 여기에 소개가 나와요."}</div>
+    <div class="card friend-say" id="friendSay">${friendSayHtml()}</div>
+    </div>
     ${movieNav(i)}
   </div>${guide("친구를 눌러 보고, 다 보면 [다음]을 눌러요")}`, "영화에 나오는 친구들이에요. 치이카와, 하치와레, 우사기, 쿠리만쥬, 모몽가. 친구를 눌러 보세요.");
 };
 ACT.sayFriends = ()=>say("치이카와, 하치와레, 우사기, 쿠리만쥬, 모몽가.");
+function friendSayHtml(){
+  if (mv.picked==null) return "👆 누르면 여기에 소개가 나와요.";
+  const f = FRIENDS[mv.picked];
+  return `<span class="fn">${esc(f.name)}</span>${esc(f.desc)}`;
+}
 ACT.pickFriend = (k, el)=>{
   mv.picked = +k;
   document.querySelectorAll(".friend").forEach(b=>b.classList.remove("picked"));
   el.classList.add("picked");
-  document.getElementById("friendSay").textContent = FRIENDS[k].say;
+  document.getElementById("friendSay").innerHTML = friendSayHtml();
   say(FRIENDS[k].say);
 };
 
