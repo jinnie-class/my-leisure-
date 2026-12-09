@@ -107,11 +107,13 @@ h2{font-size:32px;margin:.1em 0 .3em}
 .mcard .em{font-size:76px;line-height:1;position:relative}
 .mcard .badge{position:absolute;right:-24px;bottom:-4px;font-size:36px;font-style:normal}
 
-.quiz-card{text-align:center;padding:16px}
-.quiz-card .em{font-size:96px;line-height:1.1}
-.quiz-card .q{font-size:34px;font-weight:900;margin:6px 0 14px}
-.ox{display:flex;gap:24px;justify-content:center}
-.ox button{width:200px;height:140px;border-radius:30px;font-size:96px;font-weight:900;background:#fff;box-shadow:0 6px 0 var(--line);border:5px solid var(--line)}
+.quiz-card{text-align:center;padding:18px 16px;flex:1;margin-top:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:14px}
+.quiz-card .em{font-size:104px;line-height:1}
+.quiz-card .q{font-size:36px;font-weight:900;margin:0}
+.quiz-card .feedback{margin:0}
+.ox{display:flex;gap:40px;justify-content:center}
+.ox button{width:220px;height:160px;border-radius:30px;padding:0;background:#fff;box-shadow:0 6px 0 var(--line);border:5px solid var(--line);display:flex;align-items:center;justify-content:center}
+.ox button span{font-size:100px;line-height:1;display:block}
 .ox .o{color:var(--blue)} .ox .x{color:var(--red)}
 .feedback{margin-top:10px;font-size:28px;font-weight:800;min-height:48px}
 .feedback.good{color:var(--green)} .feedback.bad{color:var(--red)}
@@ -242,7 +244,7 @@ h2{font-size:32px;margin:.1em 0 .3em}
   .items{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .pays{grid-template-columns:1fr}
   .seat{width:36px;height:38px;font-size:15px} .colnum{width:36px;font-size:15px} .colnums{margin-left:40px} .seat-row .lab{width:32px}
-  .ox button{width:140px;height:130px;font-size:70px}
+  .ox button{width:140px;height:130px} .ox button span{font-size:70px}
   .bill{width:44px;height:32px;font-size:11px}
 }
 </style>
@@ -649,7 +651,7 @@ MOVIE.quiz = (i)=>{
     <div class="row" style="align-items:center"><h2 class="grow">맞으면 ⭕, 틀리면 ❌</h2><span class="pill">${mv.quiz+1} / ${QUIZ.length}</span><button class="say" data-go="sayQ">🔊</button></div>
     <div class="card quiz-card">
       <div class="em">${q.em}</div><div class="q">${esc(q.q)}</div>
-      <div class="ox"><button class="o" data-go="answer" data-arg="1">⭕</button><button class="x" data-go="answer" data-arg="0">❌</button></div>
+      <div class="ox"><button class="o" data-go="answer" data-arg="1" aria-label="맞아요"><span>⭕</span></button><button class="x" data-go="answer" data-arg="0" aria-label="틀려요"><span>❌</span></button></div>
       <div class="feedback" id="qfb"></div>
     </div>
     <div class="nav"><button class="btn sub" data-go="movie" data-arg="${i-1}">◀ 예절 다시 보기</button><button class="btn main" id="qnext" data-go="quizNext" disabled>다음 문제 ▶</button></div>
