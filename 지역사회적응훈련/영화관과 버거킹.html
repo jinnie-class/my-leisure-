@@ -18,6 +18,8 @@ img{max-width:100%;display:block}
 #app{min-height:100vh;display:flex;flex-direction:column}
 .wrap{width:100%;max-width:1200px;margin:0 auto;padding:10px 20px 14px;flex:1;display:flex;flex-direction:column}
 h1{font-size:40px;margin:.2em 0}
+.home-title{font-size:36px;line-height:1.3;word-break:keep-all}
+.home-title .walk{white-space:nowrap}
 h2{font-size:32px;margin:.1em 0 .3em}
 .big{font-size:30px}
 .muted{color:var(--muted)}
@@ -403,7 +405,7 @@ ACT.home = ()=>{ closeModal(); speechSynthesis && speechSynthesis.cancel && spee
   render(`
   <div class="wrap">
     <div class="row" style="align-items:center">
-      <h1 class="grow">금요일에 우리 반 나들이 🚌</h1>
+      <h1 class="grow home-title">2026년 12월 11일(금요일)<br>서울남부초 개별학습반 지역사회 이용하기 <span class="walk">🚶‍♀️🚶</span></h1>
       <button class="pill" data-go="teacher">⚙️ 선생님</button>
     </div>
     <p class="big muted" style="margin:0">무엇을 연습할까요?</p>
