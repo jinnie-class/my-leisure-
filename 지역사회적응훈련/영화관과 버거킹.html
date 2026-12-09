@@ -299,7 +299,8 @@ function loadSettings(){
     });
   }
   return {
-    budget: (s && s.budget>0) ? s.budget : 7000,
+    /* 2026-12-09 금액을 8,000원으로 바꿈 — 예전에 저장된 7,000원(budget)은 읽지 않음 */
+    budget: (s && s.budget8>0) ? s.budget8 : 8000,
     hints:  (s && typeof s.hints==="boolean") ? s.hints : true,
     voice:  (s && typeof s.voice==="boolean") ? s.voice : true,
     voiceName: (s && typeof s.voiceName==="string") ? s.voiceName : "",
@@ -311,7 +312,7 @@ function loadSettings(){
 function saveSettings(){
   const prices = {};
   for (const k in S.menu) S.menu[k].forEach(it=>prices[it.id]={price:it.price,set:it.set||0});
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({budget:S.budget,hints:S.hints,voice:S.voice,voiceName:S.voiceName,rate:S.rate,pitch:S.pitch,prices})); } catch(e){}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({budget8:S.budget,hints:S.hints,voice:S.voice,voiceName:S.voiceName,rate:S.rate,pitch:S.pitch,prices})); } catch(e){}
 }
 let S = loadSettings();
 
