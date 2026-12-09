@@ -92,6 +92,14 @@ h2{font-size:32px;margin:.1em 0 .3em}
 .mcol.no h3{background:var(--red)}
 .mitem{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:6px 14px;margin-bottom:8px;font-size:24px;font-weight:700;box-shadow:0 3px 0 var(--line);width:100%;text-align:left}
 .mitem .em{font-size:36px;width:52px;text-align:center}
+.mhead{display:flex;align-items:center;gap:12px;color:#fff;border-radius:22px;padding:10px 16px 10px 24px;font-size:36px;font-weight:900;margin-bottom:16px}
+.mhead.ok{background:var(--green)} .mhead.no{background:var(--red)}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;flex:1;align-content:center}
+.mcard{background:#fff;border-radius:24px;padding:18px 10px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:28px;font-weight:900;text-align:center;line-height:1.3;word-break:keep-all;box-shadow:0 5px 0 var(--line);border:5px solid transparent}
+.mcard.ok{border-color:#9fd8b4} .mcard.no{border-color:#f3a99a}
+.mcard:active{transform:translateY(3px)}
+.mcard .em{font-size:96px;line-height:1;position:relative}
+.mcard .badge{position:absolute;right:-22px;bottom:-10px;font-size:44px;font-style:normal}
 
 .quiz-card{text-align:center;padding:16px}
 .quiz-card .em{font-size:96px;line-height:1.1}
@@ -217,6 +225,7 @@ h2{font-size:32px;margin:.1em 0 .3em}
   .home-btn{min-height:200px} .home-btn .em{font-size:84px}
   .friends{grid-template-columns:repeat(3,1fr)}
   .story{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:repeat(2,1fr)} .mcard{min-height:190px;font-size:24px} .mcard .em{font-size:72px} .mhead{font-size:28px}
   .steps{grid-template-columns:repeat(2,1fr)}
   .k-body{grid-template-columns:96px 1fr}
   .cat{font-size:17px;padding:10px 4px} .cat .em{font-size:30px}
@@ -378,7 +387,7 @@ ACT.home = ()=>{ closeModal(); speechSynthesis && speechSynthesis.cancel && spee
 /* =====================================================
    영화관
    ===================================================== */
-const MOVIE_STEPS = ["intro","friends","story","order","seat","manners","quiz","done"];
+const MOVIE_STEPS = ["intro","friends","story","order","seat","mannersOk","mannersNo","quiz","done"];
 const FRIENDS = [
   {k:"chiikawa", name:"치이카와", say:"치이카와. 작고 하얀 친구예요. 잘 울지만 용감해요."},
   {k:"hachiware",name:"하치와레", say:"하치와레. 머리가 파란 고양이 친구예요. 노래를 좋아해요."},
@@ -554,19 +563,25 @@ ACT.pickSeat = (v, el)=>{
   }
 };
 
-MOVIE.manners = (i)=>{
-  const li = (arr)=>arr.map(m=>`<button class="mitem" data-go="sayText" data-arg="${esc(m.t)}"><span class="em">${m.em}</span>${m.t}</button>`).join("");
+function mannersScreen(i, kind){
+  const ok = kind==="ok", arr = ok ? MANNERS_OK : MANNERS_NO;
+  const title = ok ? "⭕ 영화관에서 이렇게 해요" : "❌ 영화관에서 하지 않아요";
+  const cards = arr.map(m=>`<button class="mcard ${kind}" data-go="sayText" data-arg="${esc(m.t)}">
+      <span class="em">${m.em}<i class="badge">${ok?"⭕":"❌"}</i></span>${m.t}</button>`).join("");
+  const next = ok ? "다음 ▶" : "퀴즈 풀기 ▶";
   render(`${movieTop(i)}<div class="wrap">
-    <div class="row" style="align-items:center"><h2 class="grow">영화관 예절</h2><button class="say" data-go="sayManners">🔊</button></div>
-    <div class="manners">
-      <div class="mcol ok"><h3>⭕ 이렇게 해요</h3>${li(MANNERS_OK)}</div>
-      <div class="mcol no"><h3>❌ 하지 않아요</h3>${li(MANNERS_NO)}</div>
-    </div>
-    ${movieNav(i, true, "퀴즈 풀기 ▶")}
-  </div>${guide("카드를 눌러 들어 보고, [퀴즈 풀기]를 눌러요")}`, "영화관 예절이에요. 카드를 눌러서 들어 보세요.");
-};
+    <div class="mhead ${kind}"><span class="grow">${title}</span><button class="say" data-go="sayManners" data-arg="${kind}">🔊</button></div>
+    <div class="mgrid">${cards}</div>
+    ${movieNav(i, true, next)}
+  </div>${guide(`카드를 눌러 들어 보고, [${next.replace(" ▶","")}]를 눌러요`)}`,
+  (ok ? "영화관에서 이렇게 해요. " : "영화관에서 하지 않아요. ") + "카드를 눌러서 들어 보세요.");
+}
+MOVIE.mannersOk = (i)=>mannersScreen(i, "ok");
+MOVIE.mannersNo = (i)=>mannersScreen(i, "no");
 ACT.sayText = (t)=>say(t);
-ACT.sayManners = ()=>say("이렇게 해요. "+MANNERS_OK.map(m=>m.t).join(". ")+". 하지 않아요. "+MANNERS_NO.map(m=>m.t).join(". "));
+ACT.sayManners = (kind)=>say(kind==="ok"
+  ? "이렇게 해요. "+MANNERS_OK.map(m=>m.t).join(". ")
+  : "하지 않아요. "+MANNERS_NO.map(m=>m.t).join(". "));
 
 MOVIE.quiz = (i)=>{
   if (mv.quiz>=QUIZ.length){
